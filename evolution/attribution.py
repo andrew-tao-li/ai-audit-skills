@@ -35,6 +35,9 @@ PLANET = Path.home() / "Documents" / "知识星球"
 
 SKILLS = ["费用报销审计", "采购舞弊红旗筛查", "授权内调查材料整理",
           "中国工商关联排查", "审计取数 SQL 生成器"]
+# 课程工具包：每期一个独立 slug → 它的 downloads 就是「这一期有多少人装了工具包」（硬数字）
+KIT_PREFIX = "andrew-tao-li-audit-course-"
+SKILLHUB_API = "https://api.skillhub.cn"
 MAIN = "费用报销审计"          # 主推 skill，单独列
 WEEKDAY_CN = "一二三四五六日"
 
@@ -90,6 +93,37 @@ def weekly_deltas(daily: dict, weeks: int):
                 delta[s] = None            # 上一周没这个 skill，无法算增量
         rows.append((wk, delta))
     return rows[-weeks:]
+
+
+def course_kits() -> list:
+    """查 SkillHub 上各期「课程工具包」的下载数 —— 每期一个 slug → 按期硬归因。
+
+    为什么单列一个条目而不是给主 skill 建别名
+      别名会把下载量从主条目搬走 → 主条目 downloads 掉 → **排序跟着掉**
+      （平台搜索按下载量排，别名还同时抢主条目的搜索位）= 拿排序换归因。
+      工具包是**另一个条目**：学员照旧装那五个主 skill（下载照常增长），
+      额外装一个工具包 → 这一期的安装数单独可数，且与主 skill 增量互相印证。
+    """
+    import urllib.request
+    url = "%s/api/skills?keyword=%s&pageSize=50" % (SKILLHUB_API, KIT_PREFIX)
+    try:
+        req = urllib.request.Request(url, headers={"Accept": "application/json",
+                                                   "User-Agent": "ai-audit-attribution"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = json.loads(r.read().decode("utf-8") or "{}")
+    except Exception:
+        return []
+    items = (data.get("data") or {}).get("skills") or []
+    out = []
+    for i in items:
+        slug = i.get("slug") or ""
+        if not slug.startswith(KIT_PREFIX):
+            continue
+        out.append({"slug": slug, "code": slug[len(KIT_PREFIX):].upper(),
+                    "name": i.get("name") or "", "downloads": i.get("downloads", 0),
+                    "created": i.get("created_at")})
+    out.sort(key=lambda x: x["slug"])
+    return out
 
 
 # ---------------------------------------------------------------- 运营侧
@@ -177,10 +211,15 @@ def build_markdown(rows, events, dailies) -> str:
     out.append("## 下载归因表（SkillHub 增量 × 运营动作）\n")
     out.append("> 平台侧只有 skill 级累计下载（无来源维度、无按版本拆分），故用「日增量 × 周」与运营台账对齐。")
     out.append("> 「费用报销」= 费用报销审计；「其余4」= 采购舞弊/授权内调查/中国工商/审计取数 合计增量。")
-    out.append("> 「节律」= 该周内费用报销审计增量最高的两天（尖峰通常落在周六 = 课程作业那一档）。\n")
-    hdr = "| 周 | 费用报销 | 其余4 | 合计 | 节律（费用报销 Top2 天） | 那周发生了什么 |"
+    out.append("> 「节律」= 该周内费用报销审计增量最高的两天（尖峰通常落在周六 = 课程作业那一档）。")
+    kits = course_kits()
+    if kits:
+        out.append("> 「课程包」= 该期课程工具包的安装数（**硬数字**：每期一个独立 slug，不影响主 skill 的下载与排序）。\n")
+    else:
+        out.append("")
+    hdr = "| 周 | 费用报销 | 其余4 | 合计 | 节律（费用报销 Top2 天） | 课程包 | 那周发生了什么 |"
     out.append(hdr)
-    out.append("|---|---|---|---|---|---|")
+    out.append("|---|---|---|---|---|---|---|")
     # 日增量按周归拢，用于节律
     by_week = defaultdict(list)
     for d, delta in dailies:
@@ -193,13 +232,36 @@ def build_markdown(rows, events, dailies) -> str:
         acts = "、".join(dict.fromkeys(events.get(wk, []))) or "—"
         top = sorted(by_week.get(wk, []), key=lambda x: -x[1])[:2]
         rhythm = "、".join("%s +%d" % (d[5:], v) for d, v in top if v > 0) or "—"
-        out.append("| %s~%s | %s | %s | %s | %s | %s |" % (
+        kit = kit_of_week(kits, wk)
+        kit_txt = ("%s：装 %d" % (kit["code"], kit["downloads"])) if kit else "—"
+        out.append("| %s~%s | %s | %s | %s | %s | %s | %s |" % (
             wk.strftime("%m-%d"), (wk + timedelta(days=6)).strftime("%m-%d"),
             ("+%d" % main) if isinstance(main, int) else "—",
             ("+%d（%d个）" % (others, others_n)) if others_n else "—",
             ("+%d" % (main + others)) if isinstance(main, int) and others_n else "—",
-            rhythm, acts))
+            rhythm, kit_txt, acts))
+
+    if kits:
+        out.append("")
+        out.append("### 课程期次安装数（硬数据，逐期）")
+        out.append("")
+        out.append("| 期 | slug | 名称 | 安装数 |")
+        out.append("|---|---|---|---|")
+        for k in kits:
+            out.append("| %s | `%s` | %s | **%d** |" % (k["code"], k["slug"], k["name"], k["downloads"]))
+        out.append("")
+        out.append("> 「安装数」= 该期学员装了这个工具包的数量（主 skill 的下载量照常增长，不受影响）。")
     return "\n".join(out)
+
+
+def kit_of_week(kits, wk):
+    """找出「发布于该周内」的课程工具包。"""
+    for k in kits:
+        ts = (k.get("created") or 0) / 1000
+        d = date.fromtimestamp(ts) if ts else None
+        if d and (d - timedelta(days=d.weekday())) == wk:
+            return k
+    return None
 
 
 def main() -> int:

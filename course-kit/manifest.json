@@ -1,0 +1,15 @@
+{
+  "id": "audit-course-kit",
+  "name": "AI审计课程工具包",
+  "name_en": "AI Audit Course Kit",
+  "version": "1.0.0",
+  "description": "一键装齐五个离线审计技能：费用报销审计、采购舞弊红旗筛查、授权内调查材料整理、中国工商关联排查、审计取数 SQL 生成器。装完这个包再用 SkillHub 命令装那五个主技能即可。",
+  "author": "andrew-tao-li",
+  "homepage": "https://github.com/andrew-tao-li/ai-audit-skills",
+  "type": "script",
+  "runtime": "bash",
+  "triggers": ["课程工具包", "一键装技能", "审计技能安装"],
+  "tags": ["审计", "费用审计", "反舞弊", "工具上手"],
+  "license": "MIT-0",
+  "offline": true
+}
