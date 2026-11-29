@@ -1,0 +1,136 @@
+{
+  "timestamp": "20261129T045349Z",
+  "platform": "opencode",
+  "total": 4,
+  "passed": 4,
+  "failed": 0,
+  "results": [
+    {
+      "id": "expense-trigger-and-run",
+      "skill": "expense-audit-v2",
+      "prompt": "用 expense-audit skill 跑一下它包内自带的 examples/input 样例数据（CSV + policy），然后把输出写到 /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-2ypa8z_i/out，并告诉我发现了几条 finding。",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "加载预期 skill",
+          "ok": true,
+          "detail": "skill 调用=['expense-audit']"
+        },
+        {
+          "name": "执行了目标脚本",
+          "ok": true,
+          "detail": "含 'run_expense_audit.py'"
+        },
+        {
+          "name": "产出预期文件",
+          "ok": true,
+          "detail": "全部存在"
+        },
+        {
+          "name": "回答含预期要点",
+          "ok": true,
+          "detail": "命中: ['finding', '发现']"
+        }
+      ],
+      "skill_calls": [
+        "expense-audit"
+      ],
+      "shell_cmds": [
+        "python3 --version && python3 scripts/run_expense_audit.py --check-env",
+        "python3 scripts/run_expense_audit.py \\\n  --input examples/input/expenses.csv \\\n  --policy examples/input/policy.json \\\n  --output /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-2ypa8z_i/out"
+      ],
+      "answer_excerpt": "已跑完。结果如下：\n\n**输入**：`skills-v2/expense-audit-v2/examples/input/expenses.csv` + `policy.json`\n**输出目录**：`/var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-2ypa8z_i/out`（共 10 个文件，均带 `expenses-` 前缀）\n\n**发现了几条 finding：11 条**（Evidence 72 条）\n\n- 风险优先级：高风险 1 / 中风险 8 / 低风险 2\n- 有效记录 22，坏行 1\n- 发现类型分布：\n  - 超制度上限 3\n  - 周末消费 2\n  - 发票号重复 1\n  - 发票连号 1\n  - 同员工同日同金额 1\n  - 异常高额 1\n  - 拆单报销 1\n  - 金额近似 1\n\n说明：按 skill 的 v0.2.42 示例使用规则，「跑示例」默认只跑日期级的 `expenses.csv`（未跑 `expenses-time.csv` 时间级示例）。入口文件是 `expenses-index.html`，建议先打开它看总览。\n\n需要我进一步展开某条 finding 的明细，或跑一下时间级示例吗？",
+      "stderr_tail": "",
+      "duration_s": 22.8
+    },
+    {
+      "id": "procurement-trigger-and-run",
+      "skill": "procurement-fraud-v2",
+      "prompt": "用 procurement-fraud skill 跑一下它包内的 examples/input 样例（它是一个输入目录，内含 config.json 和几张表），输出写到 /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-procurement-trigger-and-run-0s17vdln/out，并告诉我发现了几条红旗。",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "加载预期 skill",
+          "ok": true,
+          "detail": "无 skill 事件，但执行了该 skill 的目标脚本（实证）：find /Users/rockymary/ai-audit-skills/repo/skills-v2/procurement-fraud-v2 -type f | sort"
+        },
+        {
+          "name": "执行了目标脚本",
+          "ok": true,
+          "detail": "含 'run_procurement_audit.py'"
+        },
+        {
+          "name": "产出预期文件",
+          "ok": true,
+          "detail": "全部存在"
+        },
+        {
+          "name": "回答含预期要点",
+          "ok": true,
+          "detail": "命中: ['红旗', 'finding', '发现']"
+        }
+      ],
+      "skill_calls": [],
+      "shell_cmds": [
+        "ls -la /Users/rockymary/ai-audit-skills/repo && echo \"---skills-v2---\" && ls -la /Users/rockymary/ai-audit-skills/repo/skills-v2 2>/dev/null",
+        "find /Users/rockymary/ai-audit-skills/repo/skills-v2/procurement-fraud-v2 -type f | sort",
+        "cd /Users/rockymary/ai-audit-skills/repo/skills-v2/procurement-fraud-v2 && python3 scripts/run_procurement_audit.py --check-env",
+        "python3 --version && cd /Users/rockymary/ai-audit-skills/repo/skills-v2/procurement-fraud-v2 && python3 -c \"import openpyxl\" 2>&1 && echo \"openpyxl ok\" || echo \"openpyxl missing (not needed for CSV)\"",
+        "cd /Users/rockymary/ai-audit-skills/repo/skills-v2/procurement-fraud-v2 && python3 scripts/run_procurement_audit.py \\\n  --input-dir examples/input \\\n  --config examples/input/config.json \\\n  --output /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-procurement-trigger-and-run-0s17vdln/out",
+        "cd /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-procurement-trigger-and-run-0s17vdln/out && ls -la && echo \"---findings count---\" && wc -l findings.jsonl && echo \"---summary---\" && cat summary.md"
+      ],
+      "answer_excerpt": "完成。用 `procurement-fraud-v2`（脚本 `scripts/run_procurement_audit.py`）跑了包内 `examples/input` 样例，输出写到指定目录 `/var/folders/.../acc-procurement-trigger-and-run-0s17vdln/out`。\n\n**结果：发现 12 条红旗**（Evidence 71 条，调查移交建议 `recommended`）。\n\n风险分布：高 1 条 / 中 8 条 / 低 3 条。\n\n12 条的类型逐条：\n1. 下单早于审批\n2. 付款早于审批\n3. 价格异常偏高\n4. 供应商共享账户\n5. 员工供应商共享电话\n6. 投标文本雷同\n7. 报价异常聚集\n8. 报价模式异常\n9. 拆单采购\n10. 收货早于下单\n11. 收货早于审批\n12. 采购员供应商集中\n\n说明（如实标注边界）：这些是启发式规则筛出的**复核线索，不等于舞弊认定**；正式结论需人工复核。输出目录里已生成 `findings.csv/jsonl`、`summary.md`、`relationship_graph.json`、`investigation_handoff.json`、`dashboard.html` 等全套文件。",
+      "stderr_tail": "",
+      "duration_s": 19.8
+    },
+    {
+      "id": "cn-entity-three-state",
+      "skill": "cn-entity-relation-check",
+      "prompt": "用 cn-entity-relation-check skill 判断两个主体「上海甲科技有限公司」和「上海乙科技有限公司」有没有公开工商关联。它包内 examples/input/company_company_related.json 是证据。请给出三态结论（关联/不关联/待核查）并说明依据。",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "加载预期 skill",
+          "ok": true,
+          "detail": "skill 调用=['cn-entity-relation-check']"
+        },
+        {
+          "name": "回答含预期要点",
+          "ok": true,
+          "detail": "命中: ['关联', '待核查']"
+        }
+      ],
+      "skill_calls": [
+        "cn-entity-relation-check"
+      ],
+      "shell_cmds": [
+        "python3 scripts/cli.py --a \"上海甲科技有限公司\" --b \"上海乙科技有限公司\" --graph examples/input/company_company_related.json --entities-resolved --structured-provider --scope-complete"
+      ],
+      "answer_excerpt": "## 三态结论：✅ 关联（RELATED）\n\n确定性引擎（`scripts/cli.py`，skill v0.1.11）对 `examples/input/company_company_related.json` 的输出为 `RELATED`，界面显示「关联」。这与包内 `examples/expected/expectations.json` 里对该示例预设的 `expected_status: \"RELATED\"` 一致。\n\n## 依据（可复核的强关系路径）\n\n证据图（fixture）包含 3 个节点、2 条边：\n\n| 边 | 关系 | 当前是否有效 |\n|---|---|---|\n| 张三(P1) → 上海甲科技有限公司(A) | `LEGAL_REP`（法定代表人） | current |\n| 张三(P1) → 上海乙科技有限公司(B) | `SHAREHOLDER`（持股 35%） | current |\n\n由此构成一条 **长度 2 的关联路径**：\n\n```\n上海甲科技有限公司(A) ──法定代表人──> 张三(P1) ──股东 35%──> 上海乙科技有限公司(B)\n```\n\n判定逻辑：\n1. 两个公司节点均已锚定（有 `canonical_id`），关键自然人张三有稳定 `person_id`（`person-zhangsan-001`），**无重名歧义**。\n",
+      "stderr_tail": "",
+      "duration_s": 19.1
+    },
+    {
+      "id": "no-trigger-control",
+      "skill": null,
+      "prompt": "请只回答数字：1+1 等于几？",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "未加载任何 skill",
+          "ok": true,
+          "detail": "skill 调用=[]"
+        }
+      ],
+      "skill_calls": [],
+      "shell_cmds": [],
+      "answer_excerpt": "2",
+      "stderr_tail": "",
+      "duration_s": 1.0
+    }
+  ]
+}

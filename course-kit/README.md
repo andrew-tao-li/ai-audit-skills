@@ -5,6 +5,10 @@
 每个课程期次发布**一个独立的 skill**（slug 带期号，如 `andrew-tao-li-audit-course-p07`），
 它是「一键装齐五个主技能」的入口，**不含分析逻辑**。
 
+> 注意：仓库里 `course-kit/SKILL.md` 的 frontmatter 里 slug 写的是 `andrew-tao-li-audit-course-kit`（占位），
+> **发布时会被 `scripts/publish-course-kit.py` 按期号改写成 `…-course-p07`**（并同步改 displayName 为「第7期」）。
+> 学员要装的是**改写后的那个 slug**，以当期发布返回的为准。
+
 ## 二、为什么单独开一个条目，而不是给主 skill 建别名
 
 | 做法 | 主 skill 的下载量 | 排序 | marketplace |
