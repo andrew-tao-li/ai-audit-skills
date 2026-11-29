@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- 认领守望：每天查一次 SkillHub 的「可认领数量」，只有变化时才推企业微信。
+         为什么单独一个任务：主例行（com.audit.skill.box）每天 9:00 会推日报，
+         但「可认领数量」变正是**异步**的（平台从 ClawHub 同步，天级），
+         塞进日报会变成每天一行恒为 0 的噪音；单独查、变了才推，才不打扰。 -->
+    <key>Label</key>
+    <string>com.audit.claimwatch</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/rockymary/ai-audit-skills/repo/evolution/claim_watch.py</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/rockymary/ai-audit-skills/repo</string>
+
+    <!-- 每天 09:30（与 09:00 的日报错开，避免同时抢网络） -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>9</integer>
+        <key>Minute</key>
+        <integer>30</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/rockymary/ai-audit-skills/repo/evolution/log/claimwatch-stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/rockymary/ai-audit-skills/repo/evolution/log/claimwatch-stderr.log</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+        <key>PYTHONIOENCODING</key>
+        <string>utf-8</string>
+    </dict>
+</dict>
+</plist>
