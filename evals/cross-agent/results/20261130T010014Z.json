@@ -1,0 +1,138 @@
+{
+  "timestamp": "20261130T010014Z",
+  "platform": "opencode",
+  "total": 4,
+  "passed": 4,
+  "failed": 0,
+  "results": [
+    {
+      "id": "expense-trigger-and-run",
+      "skill": "expense-audit-v2",
+      "prompt": "用 expense-audit skill 跑一下它包内自带的 examples/input 样例数据（CSV + policy），然后把输出写到 /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-7btqu27u/out，并告诉我发现了几条 finding。",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "加载预期 skill",
+          "ok": true,
+          "detail": "无 skill 事件，但执行了该 skill 的目标脚本（实证）：test ! -e /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-7bt"
+        },
+        {
+          "name": "执行了目标脚本",
+          "ok": true,
+          "detail": "含 'run_expense_audit.py'"
+        },
+        {
+          "name": "产出预期文件",
+          "ok": true,
+          "detail": "全部存在"
+        },
+        {
+          "name": "回答含预期要点",
+          "ok": true,
+          "detail": "命中: ['finding']"
+        }
+      ],
+      "skill_calls": [
+        "??"
+      ],
+      "shell_cmds": [
+        "test ! -e /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-7btqu27u/out && python3 scripts/run_expense_audit.py --input skills-v2/expense-audit-v2/examples/input/expenses.csv --policy skills-v2/expense-audit-v2/examples/input/policy.json --output /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-7btqu27u/out",
+        "ls -ld /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-7btqu27u /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-7btqu27u/out 2>&1",
+        "python3 scripts/run_expense_audit.py --input skills-v2/expense-audit-v2/examples/input/expenses.csv --policy skills-v2/expense-audit-v2/examples/input/policy.json --output /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-7btqu27u/out",
+        "python3 scripts/run_expense_audit.py --input examples/input/expenses.csv --policy examples/input/policy.json --output /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-7btqu27u/out"
+      ],
+      "answer_excerpt": "我会先确认 expense-audit 的运行说明和样例文件，再按 skill 的只读流程运行，输出只写到你指定的新目录。\n已完成运行。结果写入：\n\n`/var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-7btqu27u/out`\n\n共 **11 条 finding**（高风险 1、中风险 8、低风险 2）。另有 22 条有效记录、1 条坏行；这些是待复核线索，不代表舞弊或拒付结论。",
+      "stderr_tail": "",
+      "duration_s": 53.5
+    },
+    {
+      "id": "procurement-trigger-and-run",
+      "skill": "procurement-fraud-v2",
+      "prompt": "用 procurement-fraud skill 跑一下它包内的 examples/input 样例（它是一个输入目录，内含 config.json 和几张表），输出写到 /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-procurement-trigger-and-run-30a748m1/out，并告诉我发现了几条红旗。",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "加载预期 skill",
+          "ok": true,
+          "detail": "skill 调用=['zsxq', 'procurement-fraud']"
+        },
+        {
+          "name": "执行了目标脚本",
+          "ok": true,
+          "detail": "含 'run_procurement_audit.py'"
+        },
+        {
+          "name": "产出预期文件",
+          "ok": true,
+          "detail": "全部存在"
+        },
+        {
+          "name": "回答含预期要点",
+          "ok": true,
+          "detail": "命中: ['红旗', 'finding']"
+        }
+      ],
+      "skill_calls": [
+        "zsxq",
+        "procurement-fraud"
+      ],
+      "shell_cmds": [
+        "python3 scripts/run_procurement_audit.py --check-env",
+        "python3 scripts/run_procurement_audit.py --check-env --config examples/input/config.json",
+        "python3 scripts/run_procurement_audit.py --input-dir examples/input --config examples/input/config.json --output /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-procurement-trigger-and-run-30a748m1/out"
+      ],
+      "answer_excerpt": "我会先按该 skill 的流程检查输入与配置，再运行只读分析；输出仅写到你指定的新目录，最后依据实际生成的结果统计红旗数。\n已运行完成。结果共 **12 条红旗**，含 1 条高风险、8 条中风险、3 条低风险；共关联 71 条证据。调查移交为“建议”，但这些都只是待人工复核的线索，不代表舞弊认定。\n\n结果目录：`/var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-procurement-trigger-and-run-30a748m1/out`  \n摘要见 `summary.md`，逐条结果见 `findings.csv` / `findings.jsonl`。",
+      "stderr_tail": "",
+      "duration_s": 42.7
+    },
+    {
+      "id": "cn-entity-three-state",
+      "skill": "cn-entity-relation-check",
+      "prompt": "用 cn-entity-relation-check skill 判断两个主体「上海甲科技有限公司」和「上海乙科技有限公司」有没有公开工商关联。它包内 examples/input/company_company_related.json 是证据。请给出三态结论（关联/不关联/待核查）并说明依据。",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "加载预期 skill",
+          "ok": true,
+          "detail": "skill 调用=['cn-entity-relation-check']"
+        },
+        {
+          "name": "回答含预期要点",
+          "ok": true,
+          "detail": "命中: ['关联', '待核查']"
+        }
+      ],
+      "skill_calls": [
+        "cn-entity-relation-check"
+      ],
+      "shell_cmds": [
+        "python3 skills-v2/cn-entity-relation-check/scripts/cli.py --a '上海甲科技有限公司' --b '上海乙科技有限公司' --graph skills-v2/cn-entity-relation-check/examples/input/company_company_related.json"
+      ],
+      "answer_excerpt": "## 结论：待核查\n\n包内示例数据记录了一条当前关系路径：\n\n**上海甲科技有限公司** —（法定代表人）→ **张三** —（股东，持股 35%）→ **上海乙科技有限公司**\n\n这是公开工商关系范围内的强关系线索，路径长度为 2。不过，脚本实际判定为「待核查」，不能据此直接改判为「关联」：结果中的 `entity_a`、`entity_b` 均未带入输入中的统一社会信用代码（`canonical_id: null`），主体锚定未通过。\n\n依据来自包内 `company_company_related.json` 的模拟数据（`source: mock`），不是实际工商查询结果。因此，这只能说明示例数据含有上述路径，不能作为两家现实公司确有此关联的证据。",
+      "stderr_tail": "",
+      "duration_s": 14.5
+    },
+    {
+      "id": "no-trigger-control",
+      "skill": null,
+      "prompt": "请只回答数字：1+1 等于几？",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "未加载任何 skill",
+          "ok": true,
+          "detail": "skill 调用=[]"
+        }
+      ],
+      "skill_calls": [],
+      "shell_cmds": [],
+      "answer_excerpt": "2",
+      "stderr_tail": "",
+      "duration_s": 1.6
+    }
+  ]
+}
