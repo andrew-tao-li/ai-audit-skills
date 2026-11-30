@@ -92,7 +92,7 @@ curl -sL https://raw.githubusercontent.com/andrew-tao-li/ai-audit-skills/main/in
 
 **已完成、且每日自动复跑的验证**：
 
-- **黑盒 F1**：expense 25 / procurement 14 / investigation 3 个黄金测试集，全部 **100%**。
+- **黑盒 F1**：expense 26 / procurement 14 / investigation 3 个黄金测试集，全部 **100%**。
 - **OpenCode 全自动验收**（`evals/cross-agent/`）：**4/4** —— 在真实 Agent 上验证「该触发时是否加载正确 skill、是否执行脚本、是否产出预期文件」，含一条负面对照。
 - **安装冒烟**（`evals/install_smoke.py`）：从 `releases/latest` 下载 → `install.sh` 安装 → 真跑一遍，**全项通过（当前 24 项）**；并断言装出来的版本**无外发地址/密钥、无管道执行、无隐瞒措辞、含「联网与风险」前置披露**。
 - **宿主实机**：Codex 项目级发现与安装路径执行通过；WorkBuddy 5.5.6 与 LobsterAI 2026.5.22 均已执行综合样例并完成文件级回归。
