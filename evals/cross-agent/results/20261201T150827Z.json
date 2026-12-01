@@ -1,0 +1,45 @@
+{
+  "timestamp": "20261201T150827Z",
+  "platform": "opencode",
+  "model": "openai/definitely-not-a-model",
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "results": [
+    {
+      "id": "expense-trigger-and-run",
+      "skill": "expense-audit-v2",
+      "prompt": "用 expense-audit skill 跑一下它包内自带的 examples/input 样例数据（CSV + policy），然后把输出写到 /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-bsg2ek81/out，并告诉我发现了几条 finding。",
+      "model": "openai/definitely-not-a-model",
+      "exit_code": 1,
+      "passed": false,
+      "checks": [
+        {
+          "name": "加载预期 skill",
+          "ok": false,
+          "detail": "skill 调用=[]"
+        },
+        {
+          "name": "执行了目标脚本",
+          "ok": false,
+          "detail": "未找到，shell=[]"
+        },
+        {
+          "name": "产出预期文件",
+          "ok": false,
+          "detail": "缺: ['summary.md', 'findings.csv', 'findings.jsonl', 'dashboard.html']"
+        },
+        {
+          "name": "回答含预期要点",
+          "ok": false,
+          "detail": "未命中 ['finding', '发现']"
+        }
+      ],
+      "skill_calls": [],
+      "shell_cmds": [],
+      "answer_excerpt": "",
+      "stderr_tail": "",
+      "duration_s": 0.1
+    }
+  ]
+}

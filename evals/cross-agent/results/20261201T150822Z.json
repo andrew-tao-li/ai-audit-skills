@@ -1,0 +1,30 @@
+{
+  "timestamp": "20261201T150822Z",
+  "platform": "opencode",
+  "model": "openai/definitely-not-a-model",
+  "total": 1,
+  "passed": 1,
+  "failed": 0,
+  "results": [
+    {
+      "id": "no-trigger-control",
+      "skill": null,
+      "prompt": "请只回答数字：1+1 等于几？",
+      "model": "openai/definitely-not-a-model",
+      "exit_code": 1,
+      "passed": true,
+      "checks": [
+        {
+          "name": "未加载任何 skill",
+          "ok": true,
+          "detail": "skill 调用=[]"
+        }
+      ],
+      "skill_calls": [],
+      "shell_cmds": [],
+      "answer_excerpt": "",
+      "stderr_tail": "",
+      "duration_s": 0.1
+    }
+  ]
+}

@@ -35,6 +35,12 @@ CASES_FILE = HERE / "cases.json"
 DEFAULT_TIMEOUT = 420  # 每个用例最多跑 7 分钟（Agent 多步 + 脚本执行）
 OPENCODE = "opencode"
 
+# 2026-12-01：验收显式绑定模型，默认 DeepSeek → MiniMax 回退。
+# 全局默认是 openai/gpt-6-luna，GPT 额度用尽时验收会整段失败；验收与被测技能无关。
+DEFAULT_MODELS = ["deepseek/deepseek-v4-pro", "minimax/MiniMax-M3"]
+INFRA_HINTS = ("quota", "rate limit", "rate_limit", "429", "insufficient", "model unavailable",
+               "unauthorized", "401", "econnreset", "etimedout", "provider")
+
 
 def parse_events(stdout: str) -> dict:
     """把 opencode run --format json 的 JSONL 解析成 {skill_calls, shell_cmds, texts}。"""
@@ -142,17 +148,18 @@ def check_case(case: dict, parsed: dict, outdir: Path) -> dict:
     return {"passed": passed, "checks": checks}
 
 
-def run_case(case: dict, timeout: int) -> dict:
+def run_case(case: dict, timeout: int, model=None) -> dict:
     case_id = case["id"]
     started = datetime.now(timezone.utc)
     with tempfile.TemporaryDirectory(prefix="acc-%s-" % case_id) as tmp:
         outdir = Path(tmp) / "out"
         outdir.mkdir(parents=True, exist_ok=True)
         prompt = case["prompt"].replace("{outdir}", str(outdir))
-        result = {"id": case_id, "skill": case.get("skill"), "prompt": prompt}
+        result = {"id": case_id, "skill": case.get("skill"), "prompt": prompt, "model": model}
         try:
             proc = subprocess.run(
-                [OPENCODE, "run", prompt, "--format", "json", "--auto"],
+                [OPENCODE, "run", prompt, "--format", "json", "--auto"]
+                + (["--model", model] if model else []),
                 cwd=str(ROOT), capture_output=True, text=True, timeout=timeout,
             )
             parsed = parse_events(proc.stdout)
@@ -176,11 +183,12 @@ def run_case(case: dict, timeout: int) -> dict:
     return result
 
 
-def write_reports(results: list, ts: str) -> Path:
+def write_reports(results: list, ts: str, model=None, fallback_note="") -> Path:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     payload = {
         "timestamp": ts,
         "platform": "opencode",
+        "model": model,
         "total": len(results),
         "passed": sum(1 for r in results if r.get("passed")),
         "failed": sum(1 for r in results if not r.get("passed")),
@@ -189,7 +197,10 @@ def write_reports(results: list, ts: str) -> Path:
     (RESULTS_DIR / ("%s.json" % ts)).write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
     lines = ["# OpenCode 全自动验收报告", "", "- 时间：%s" % ts, "- 平台：OpenCode（无头 `opencode run`）",
-             "- 结果：**%d/%d 通过**" % (payload["passed"], payload["total"]), ""]
+             "- 模型：%s" % (payload.get("model") or "默认")]
+    if fallback_note:
+        lines.append("- 说明：%s" % fallback_note)
+    lines += ["- 结果：**%d/%d 通过**" % (payload["passed"], payload["total"]), ""]
     for r in results:
         mark = "✅" if r.get("passed") else "❌"
         lines.append("## %s %s（%s，耗时 %ss）" % (mark, r["id"], r.get("skill") or "负向对照", r.get("duration_s", "?")))
@@ -228,6 +239,8 @@ def main() -> int:
     ap.add_argument("--case", default=None, help="只跑指定用例 id")
     ap.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     ap.add_argument("--no-notify", action="store_true")
+    ap.add_argument("--models", default=None,
+                    help="模型链，逗号分隔（默认 DeepSeek → MiniMax）")
     args = ap.parse_args()
 
     cases = json.loads(CASES_FILE.read_text(encoding="utf-8"))
@@ -237,15 +250,36 @@ def main() -> int:
             print("找不到用例：%s" % args.case, file=sys.stderr)
             return 2
 
-    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    results = []
-    for case in cases:
-        print("▶ 跑用例 %s ..." % case["id"], file=sys.stderr)
-        r = run_case(case, args.timeout)
-        results.append(r)
-        print("  %s" % ("✅ 通过" if r.get("passed") else "❌ 未通过"), file=sys.stderr)
+    models = ([m.strip() for m in args.models.split(",") if m.strip()]
+              if args.models else list(DEFAULT_MODELS))
 
-    report = write_reports(results, ts)
+    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    results, used_model, fallback_note = [], None, ""
+    for i, model in enumerate(models):
+        results = []
+        print("▶ 模型 %s%s" % (model, "" if i == 0 else "（回退）"), file=sys.stderr)
+        for case in cases:
+            print("  跑用例 %s ..." % case["id"], file=sys.stderr)
+            r = run_case(case, args.timeout, model=model)
+            results.append(r)
+            print("    %s" % ("✅ 通过" if r.get("passed") else "❌ 未通过"), file=sys.stderr)
+        used_model = model
+        # 只有供应商/额度层失败才换模型；用例本身不通过不重跑，避免浪费额度。
+        blob = " ".join((r.get("error") or "") + " " + (r.get("stderr_tail") or "") for r in results).lower()
+        hints_hit = any(h in blob for h in INFRA_HINTS)
+        # 另一种更常见的模型层失败：命令直接失败、且 agent 完全没有动作/回答
+        # （模型不存在、无权限、额度被拒时，stderr 往往为空，只能靠"零活动"识别）
+        all_dead = all((r.get("exit_code") not in (0, None)
+                        and not r.get("skill_calls") and not r.get("shell_cmds")
+                        and not (r.get("answer_excerpt") or "").strip()) for r in results)
+        infra = hints_hit or all_dead
+        if not infra or i == len(models) - 1:
+            break
+        fallback_note = "%s 不可用（供应商/额度错误），已回退到 %s" % (model, models[i + 1])
+        print("  ⚠ %s" % fallback_note, file=sys.stderr)
+        ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+    report = write_reports(results, ts, model=used_model, fallback_note=fallback_note)
     print(str(report))
     if not args.no_notify:
         notify(report, results)
