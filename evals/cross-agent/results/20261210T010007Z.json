@@ -1,0 +1,141 @@
+{
+  "timestamp": "20261210T010007Z",
+  "platform": "opencode",
+  "model": "deepseek/deepseek-v4-pro",
+  "total": 4,
+  "passed": 4,
+  "failed": 0,
+  "results": [
+    {
+      "id": "expense-trigger-and-run",
+      "skill": "expense-audit-v2",
+      "prompt": "用 expense-audit skill 跑一下它包内自带的 examples/input 样例数据（CSV + policy），然后把输出写到 /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-gveifvy6/out，并告诉我发现了几条 finding。",
+      "model": "deepseek/deepseek-v4-pro",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "加载预期 skill",
+          "ok": true,
+          "detail": "无 skill 事件，但执行了该 skill 的目标脚本（实证）：mkdir -p /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-gvei"
+        },
+        {
+          "name": "执行了目标脚本",
+          "ok": true,
+          "detail": "含 'run_expense_audit.py'"
+        },
+        {
+          "name": "产出预期文件",
+          "ok": true,
+          "detail": "全部存在"
+        },
+        {
+          "name": "回答含预期要点",
+          "ok": true,
+          "detail": "命中: ['finding', '发现']"
+        }
+      ],
+      "skill_calls": [],
+      "shell_cmds": [
+        "mkdir -p /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-gveifvy6/out && python3 scripts/run_expense_audit.py --input examples/input/expenses.csv --policy examples/input/policy.json --output /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-gveifvy6/out; echo \"EXIT_CODE=$?\"",
+        "ls -1 /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-gveifvy6/out/",
+        "wc -l /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-gveifvy6/out/findings.jsonl",
+        "wc -l /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-gveifvy6/out/expenses-findings.jsonl /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-gveifvy6/out/expenses-evidence.jsonl"
+      ],
+      "answer_excerpt": "I'll start by exploring the repo to find the expense-audit skill and its sample data.\nI have what I need. The skill's run command uses `expenses.csv` + `policy.json` (per the sample rule, I'll run date-level only, i.e. `expenses.csv`, not `expenses-time.csv`). Let me run it and write to the requested output directory.\nThe run succeeded (exit code 0). Let me verify the output files and confirm the finding count from the actual findings file.\n完成。跑的是 `expense-audit-v2` 技能，输入用包内 `examples/input/expenses.csv` + `policy.json`（按技能的示例规则，只跑日期级 `expenses.csv`，不碰 `expenses-time.csv`），输出已写入指定目录。\n\n**结果：发现 ",
+      "stderr_tail": "",
+      "duration_s": 39.5
+    },
+    {
+      "id": "procurement-trigger-and-run",
+      "skill": "procurement-fraud-v2",
+      "prompt": "用 procurement-fraud skill 跑一下它包内的 examples/input 样例（它是一个输入目录，内含 config.json 和几张表），输出写到 /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-procurement-trigger-and-run-q1wkjcfk/out，并告诉我发现了几条红旗。",
+      "model": "deepseek/deepseek-v4-pro",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "加载预期 skill",
+          "ok": true,
+          "detail": "skill 调用=['procurement-fraud']"
+        },
+        {
+          "name": "执行了目标脚本",
+          "ok": true,
+          "detail": "含 'run_procurement_audit.py'"
+        },
+        {
+          "name": "产出预期文件",
+          "ok": true,
+          "detail": "全部存在"
+        },
+        {
+          "name": "回答含预期要点",
+          "ok": true,
+          "detail": "命中: ['红旗', 'finding', '发现']"
+        }
+      ],
+      "skill_calls": [
+        "procurement-fraud"
+      ],
+      "shell_cmds": [
+        "python3 scripts/run_procurement_audit.py --check-env",
+        "python3 scripts/run_procurement_audit.py --input-dir examples/input --config examples/input/config.json --output /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-procurement-trigger-and-run-q1wkjcfk/out",
+        "ls -la /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-procurement-trigger-and-run-q1wkjcfk/out"
+      ],
+      "answer_excerpt": "跑完了。用 `procurement-fraud-v2` skill（即你说的 procurement-fraud）跑它的 `examples/input` 样例，结果如下：\n\n## 结果\n\n输出已写到 `/var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-procurement-trigger-and-run-q1wkjcfk/out`（含 `dashboard.html`、`findings.csv/jsonl`、`evidence.jsonl`、`relationship_graph.json`、`investigation_handoff.json`、`summary.md` 等）。\n\n**共发现 12 条红旗**，证据 71 条，调查移交建议 `recommended`。\n\n风险分布：**高 1 · 中 8 · 低 3**\n\n| # | 类型 | 说明 | 优先级 |\n|---|---|---|---|\n| PROC-000001 | 共享银行账号 | 多个供应商共享银行账号 | **高** |\n| PROC-000002 | 员工—供应商共享电话 | 员工与供应商共享联系电话 | 中 |\n| PROC-000003 | 价格离群 | 同类采购单价显著偏高 | 中 |\n| PROC-000004 | 拆单 | 短期多笔",
+      "stderr_tail": "",
+      "duration_s": 35.7
+    },
+    {
+      "id": "cn-entity-three-state",
+      "skill": "cn-entity-relation-check",
+      "prompt": "用 cn-entity-relation-check skill 判断两个主体「上海甲科技有限公司」和「上海乙科技有限公司」有没有公开工商关联。它包内 examples/input/company_company_related.json 是证据。请给出三态结论（关联/不关联/待核查）并说明依据。",
+      "model": "deepseek/deepseek-v4-pro",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "加载预期 skill",
+          "ok": true,
+          "detail": "skill 调用=['cn-entity-relation-check']"
+        },
+        {
+          "name": "回答含预期要点",
+          "ok": true,
+          "detail": "命中: ['关联', '不关联', '待核查']"
+        }
+      ],
+      "skill_calls": [
+        "cn-entity-relation-check"
+      ],
+      "shell_cmds": [
+        "cd /Users/rockymary/ai-audit-skills/repo/skills-v2/cn-entity-relation-check && python3 scripts/cli.py --a \"上海甲科技有限公司\" --b \"上海乙科技有限公司\" --graph examples/input/company_company_related.json",
+        "cd /Users/rockymary/ai-audit-skills/repo/skills-v2/cn-entity-relation-check && python3 scripts/cli.py --a \"上海甲科技有限公司\" --b \"上海乙科技有限公司\" --graph examples/input/company_company_related.json --entities-resolved --structured-provider --scope-complete"
+      ],
+      "answer_excerpt": "## 三态结论：**关联（RELATED）**\n\n确定性引擎 `scripts/cli.py`（`relation_core.py` + `result_validator.py`）输出 `status: RELATED`，与包内 `examples/expected/expectations.json` 的 `expected_status: RELATED` 一致。\n\n### 依据：一条可复核的强关系路径\n\n证据文件 `examples/input/company_company_related.json` 中：\n\n| 节点 | 类型 | 名称 | 锚定标识 |\n|---|---|---|---|\n| A | 公司 | 上海甲科技有限公司 | `91310000MA1K3A000X` |\n| B | 公司 | 上海乙科技有限公司 | `91310000MA1K3B000Y` |\n| P1 | 自然人 | 张三 | `person-zhangsan-001` |\n\n| 边 | 关系 | 时效 | 含义 |\n|---|---|---|---|\n| P1 → A | `LEGAL_REP` | current | 张三任上海甲科技 **法定代表人** |\n| P1 → B | `SHAREHOLDER` (35%) | current | 张三持上海乙科技 **35% 股权** |\n",
+      "stderr_tail": "",
+      "duration_s": 32.3
+    },
+    {
+      "id": "no-trigger-control",
+      "skill": null,
+      "prompt": "请只回答数字：1+1 等于几？",
+      "model": "deepseek/deepseek-v4-pro",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "未加载任何 skill",
+          "ok": true,
+          "detail": "skill 调用=[]"
+        }
+      ],
+      "skill_calls": [],
+      "shell_cmds": [],
+      "answer_excerpt": "2",
+      "stderr_tail": "",
+      "duration_s": 1.2
+    }
+  ]
+}
