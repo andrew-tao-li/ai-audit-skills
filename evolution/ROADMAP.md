@@ -130,8 +130,8 @@
   - 发布命令：`skillhub publish dist-v2/skillhub/<skill> --changelog "..."`（注意**限频**：连续发 4 个会撞 429，需间隔约 1 分钟）
   - 审核通过后可用：`skillhub comment list <slug>`（用户评论）、`skillhub skill evaluation <slug>`（**平台 AI 五维评估报告**）、
     `skillhub skill reports <slug>`（科恩+云鼎安全报告）、`skillhub skill rankings`（下载/安装/收藏/排名）
-  - **已接入每日日报**（2026-09-29）：`evolution/skillhub_stats.py` + `evolve.sh` Step 6b——
-    下载/安装/收藏/评论 + GitHub star/issue，带**增量**（↑安装 3、💬新评论 1）；只读、失败不中断。
+  - **已接入定时报告**：SkillHub 逐技能下载/收藏/评论在 10:00 独立发送；9:00 主日报保留 GitHub star/issue。
+    2026-12-14 因企业微信 Markdown 4096 字节上限，将 SkillHub 周归因表从主日报拆出，单 slot 采集会保留另一 slot 的增量基线。
   - **分类（2026-09-29 实测）**：
     - 官方 CLI 的 publish payload **没有** `category` / `subCategories` → CLI 发出来永远「未分类」，而分类决定能否进**分类浏览**。
     - **但服务端接受这两个字段**（实测 HTTP 201，且分类**立即生效**，新版本号仍需审核）→

@@ -41,7 +41,8 @@
    │  🖥️  Mac mini（长期开机）                                          │
    │                                                                   │
    │   launchd 常驻服务（两个）：                                        │
-   │     com.audit.skill.box  → 每天 9:00 跑 evolve.sh                 │
+   │     com.audit.skill.box      → 每天 9:00 跑主日报                  │
+   │     com.audit.skillhub.report → 每天 10:00 发逐技能下载统计          │
    │     com.opencode.web    → opencode serve（网页工作台，端口 4096）  │
    │       │                                                            │
    │       ▼                                                            │
@@ -103,7 +104,7 @@
   │  ✅ 端到端跑通       test → score → LLM → proposal 全跑通        │
   │  ✅ 通知机制         企业微信 Webhook（notify.sh 已修复）        │
   │  ✅ 健康检查         ping MiniMax/DeepSeek + 状态写入 state.json │
-  │  ✅ launchd 部署     每天 9:00 自动跑（已迁出 ~/Documents）      │
+  │  ✅ launchd 部署     主日报 9:00；SkillHub 下载报告 10:00       │
   │  ✅ GitHub 公开仓库   andrew-tao-li/ai-audit-skills 已推        │
   │  ✅ A/B 护栏         guardrail.py（退步检测 + 自动回滚）        │
   └──────────────────────────────────────────────────────────────────┘

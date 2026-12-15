@@ -57,26 +57,37 @@ print(text.strip())
 # === 1. 优先：企业微信 Webhook ===
 SENT=0
 if [ -n "$WECOM_URL" ]; then
-    # 用 sys.argv 传入标题/正文，避免环境变量作用域与引号转义问题
-    MSG_JSON=$(python3 -c '
+    # 企业微信 markdown.content 上限为 4096 UTF-8 字节；超限会整条拒收（errcode 40058）。
+    # 先按最终消息内容计字节，超限时跳过 Webhook，转邮件兜底，避免假报发送成功。
+    MSG_BYTES=$(python3 -c '
+import sys
+title, body = sys.argv[1:3]
+print(len(("【" + title + "】\n\n" + body).encode("utf-8")))
+' "$TITLE" "$SIMPLE_BODY")
+    if [ "$MSG_BYTES" -gt 4096 ]; then
+        echo "[notify] WeCom skipped (markdown content ${MSG_BYTES} bytes > 4096-byte limit)" >&2
+    else
+        # 用 sys.argv 传入标题/正文，避免环境变量作用域与引号转义问题
+        MSG_JSON=$(python3 -c '
 import json, sys
 title = sys.argv[1]
 body = sys.argv[2]
 content = "【" + title + "】\n\n" + body
 print(json.dumps({"msgtype": "markdown", "markdown": {"content": content}}, ensure_ascii=False))
 ' "$TITLE" "$SIMPLE_BODY")
-    HTTP_CODE=$(curl -s --connect-timeout 15 --max-time 45 -o /tmp/wecom_notify_resp.json -w "%{http_code}" \
+        HTTP_CODE=$(curl -s --connect-timeout 15 --max-time 45 -o /tmp/wecom_notify_resp.json -w "%{http_code}" \
         -X POST \
         -H "Content-Type: application/json" \
         -d "$MSG_JSON" \
         "$WECOM_URL" 2>&1 || echo "000")
-    # 企业微信即使 HTTP 200 也可能返回 errcode != 0，需校验
-    ERRCODE=$(python3 -c "import json; print(json.load(open('/tmp/wecom_notify_resp.json')).get('errcode','-1'))" 2>/dev/null || echo "-1")
-    if [ "$HTTP_CODE" = "200" ] && [ "$ERRCODE" = "0" ]; then
-        echo "[notify] WeCom sent: $TITLE" >&2
-        SENT=1
-    else
-        echo "[notify] WeCom failed (HTTP $HTTP_CODE, errcode $ERRCODE)" >&2
+        # 企业微信即使 HTTP 200 也可能返回 errcode != 0，需校验
+        ERRCODE=$(python3 -c "import json; print(json.load(open('/tmp/wecom_notify_resp.json')).get('errcode','-1'))" 2>/dev/null || echo "-1")
+        if [ "$HTTP_CODE" = "200" ] && [ "$ERRCODE" = "0" ]; then
+            echo "[notify] WeCom sent: $TITLE" >&2
+            SENT=1
+        else
+            echo "[notify] WeCom failed (HTTP $HTTP_CODE, errcode $ERRCODE)" >&2
+        fi
     fi
 fi
 

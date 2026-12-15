@@ -146,6 +146,18 @@ def save_state(state: dict) -> None:
         pass
 
 
+def merge_snapshot(prev: dict, slot: str, hub: list, comments: dict, gh: dict, updated_at: str) -> dict:
+    """单 slot 刷新只替换对应数据，保留另一 slot 的增量基线。"""
+    updated = dict(prev)
+    updated["updated_at"] = updated_at
+    if slot in ("all", "hub"):
+        updated["hub"] = hub
+        updated["comments"] = {k: (v or {}).get("comments", 0) for k, v in comments.items()}
+    if slot in ("all", "github"):
+        updated["github"] = gh
+    return updated
+
+
 def delta(cur, prev, key):
     """返回 (当前值, 增量文案)。首次运行不显示增量。"""
     c = cur.get(key)
@@ -246,13 +258,9 @@ def main() -> int:
     else:
         print(report)
 
-    # 记录本次快照（下次用于算增量）
-    save_state({
-        "updated_at": datetime.now(timezone.utc).isoformat(),
-        "hub": hub,
-        "comments": {k: (v or {}).get("comments", 0) for k, v in comments.items()},
-        "github": gh,
-    })
+    # 单 slot 查询不能清空另一 slot 的增量基线。
+    save_state(merge_snapshot(prev, args.slot, hub, comments, gh,
+                              datetime.now(timezone.utc).isoformat()))
     return 0
 
 

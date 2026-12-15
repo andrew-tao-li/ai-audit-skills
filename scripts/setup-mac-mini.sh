@@ -140,6 +140,16 @@ launchctl load "$PLIST_DEST"
 echo "  ✓ launchd 任务已加载"
 echo ""
 
+# SkillHub 逐技能下载数与归因表独立在每天 10:00 发送，避免挤入 9:00 主日报后超过企微 4096 字节上限。
+SKILLHUB_PLIST_TEMPLATE="$ROOT/evolution/com.audit.skillhub.report.plist"
+SKILLHUB_PLIST_DEST="$HOME/Library/LaunchAgents/com.audit.skillhub.report.plist"
+launchctl unload "$SKILLHUB_PLIST_DEST" 2>/dev/null || true
+sed "s|/Users/taoli/ai-audit-skills/repo|$ROOT|g" "$SKILLHUB_PLIST_TEMPLATE" > "$SKILLHUB_PLIST_DEST"
+plutil -lint "$SKILLHUB_PLIST_DEST" >/dev/null
+launchctl load "$SKILLHUB_PLIST_DEST"
+echo "  ✓ SkillHub 下载日报已部署（每天 10:00）"
+echo ""
+
 # === Step 5: 企业微信 Webhook 配置（可选） ===
 echo "▶ Step 5: 配置企业微信 Webhook（可选）"
 NOTIFY_CONFIG="$ROOT/evolution/notify_config.json"
@@ -188,10 +198,11 @@ echo ""
 echo "已配置:"
 echo "  ✓ Python + 依赖"
 echo "  ✓ MINIMAX_API_KEY (在 ~/.zshrc)"
-echo "  ✓ launchd 后台任务 (每天 9:00 自动跑)"
+echo "  ✓ 主日报 launchd (每天 9:00)"
+echo "  ✓ SkillHub 技能下载日报 launchd (每天 10:00)"
 echo "  ✓ 通知机制 ($(if [ -f "$NOTIFY_CONFIG" ] && grep -q '"wecom_webhook"' "$NOTIFY_CONFIG" && [ -n "$(grep 'wecom_webhook' $NOTIFY_CONFIG | grep -o 'https://[^"]*')" ]; then echo "企业微信"; else echo "邮件/日志"; fi))"
 echo ""
-echo "日常无需操作。每天 9:00 launchd 自动跑 ./evolve.sh"
+echo "日常无需操作。主日报每天 9:00；SkillHub 逐技能下载日报每天 10:00。"
 echo "有问题看邮件/企业微信通知"
 echo ""
 echo "建议今天做一次完整验证："
