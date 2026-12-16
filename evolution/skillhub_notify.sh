@@ -15,14 +15,14 @@ if [ -f "$ENV_FILE" ]; then
 fi
 
 VERSION="$(cat "$ROOT/VERSION" 2>/dev/null || echo unknown)"
-TITLE="[Audit Skill Box] $VERSION SkillHub 下载日报"
+TITLE="技能状态｜SkillHub 下载"
 PLATFORM_BLOCK="$(python3 evolution/skillhub_stats.py --slot hub)"
-ATTRIBUTION_BLOCK="$(python3 evolution/attribution.py --weeks 8)"
+# 保留逐日采样日志，避免移出主日报后历史统计断档。
+printf '\n===== %s =====\n%s\n' "$(date '+%F %T')" "$PLATFORM_BLOCK"
+python3 evolution/attribution.py --weeks 8 > evolution/log/skillhub-attribution-latest.md 2> evolution/log/skillhub-attribution-latest.err || true
 BODY="$PLATFORM_BLOCK
 
-采集时间：$(date '+%Y-%m-%d %H:%M %Z')
-
-$ATTRIBUTION_BLOCK"
+采集时间：$(date '+%Y-%m-%d %H:%M %Z')"
 
 # 守住企微 Markdown 4096 字节上限，留余量给 notify.sh 的标题包装。
 CONTENT_BYTES="$(python3 -c 'import sys; print(len(("【"+sys.argv[1]+"】\n\n"+sys.argv[2]).encode("utf-8")))' "$TITLE" "$BODY")"
@@ -30,7 +30,7 @@ if [ "$CONTENT_BYTES" -gt 3800 ]; then
     echo "SkillHub 通知正文过长：${CONTENT_BYTES} bytes（安全阈值 3800）；改发精简的逐技能统计。" >&2
     BODY="$PLATFORM_BLOCK
 
-完整 8 周下载归因表未放入企微消息，见本机 evolution/log/launchd-stdout.log。"
+完整统计见本机 evolution/log/skillhub-notify-stdout.log。"
 fi
 
 bash evolution/notify.sh "$TITLE" "$BODY"

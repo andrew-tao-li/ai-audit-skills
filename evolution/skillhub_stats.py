@@ -227,9 +227,8 @@ def build_report(hub: list, comments: dict, gh: dict, prev: dict, namespace: str
     #   正好等于 15 天 ×2 与 15 天 ×1）。SkillHub 的 downloads 则含客户端
     #   自动安装/自动更新成分（装过一次就会持续计入）。
     #   → 明确写进日报，避免"自己的验证回路被当成外部采用"。
-    lines.append("  · 口径：SkillHub「下载」含客户端自动安装/自动更新成分；"
-                 "GitHub release 资产下载计数基本是**本机每日安装冒烟自取**（每资产每日 1~2 次）"
-                 "——两者都不等于外部用户数")
+    if hub:
+        lines.append("  · 口径：SkillHub 下载计数含客户端自动安装/更新成分，不等于独立用户数。")
 
     return "\n".join(lines)
 

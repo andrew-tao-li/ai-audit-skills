@@ -50,11 +50,12 @@ def parse_skillhub_daily() -> dict:
         · 费用报销审计：下载 697 ↑42 · 收藏 1 · 评论 0｜professional
     同一天可能打多次 → 取当天最后一次观测（当日累计值）。
     """
-    if not LOG.exists():
-        return {}
     daily = defaultdict(dict)
     cur = None
-    for line in LOG.read_text(encoding="utf-8", errors="ignore").split("\n"):
+    # 2026-12-15 起采样移至独立 10:00 日报，兼容旧主日报历史。
+    logs = [LOG, HERE / "log" / "skillhub-notify-stdout.log"]
+    text = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in logs if p.exists())
+    for line in text.split("\n"):
         m = re.search(r"(20\d\d-\d\d-\d\d) \d\d:\d\d:\d\d", line)
         if m:
             cur = m.group(1)
