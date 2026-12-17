@@ -2715,13 +2715,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     for _f in builder.findings:
         _pri[_f.get("risk_priority")] = _pri.get(_f.get("risk_priority"), 0) + 1
     _top_html = "".join(
-        '<li><b>%s</b> <span style="color:#94a3b8">%s</span></li>' % (_esc(x.get("title", "")), x.get("finding_type", ""))
+        '<li><b>%s</b> <span style="color:#94a3b8">%s</span></li>' % (
+            _esc(x.get("title", "")), _esc(FINDING_TYPE_ZH.get(x.get("finding_type", ""), x.get("finding_type", ""))))
         for x in builder.findings[:3])
     _time_html = ""
     if _time_capable:
         _tl = [f for f in builder.findings if f.get("finding_type") in ("checkout-before-transport", "segment-overlap")]
         _time_html = ('<div class="blk"><h3>时间级检查（已启用）</h3><p>%s</p></div>' % (
-            ("命中 <b>%d</b> 条：%s" % (len(_tl), "、".join(sorted({f["finding_type"] for f in _tl}))))
+            ("命中 <b>%d</b> 条：%s" % (len(_tl), "、".join(sorted({FINDING_TYPE_ZH.get(f["finding_type"], f["finding_type"]) for f in _tl}))))
             if _tl else "数据里含具体时间，已做时段比对；本次未发现时间矛盾。"))
     _sfx = input_path.stem
     _files = [
@@ -3232,4 +3233,3 @@ if __name__ == "__main__":
     except Exception as exc:
         print("ERROR: %s" % exc, file=sys.stderr)
         raise SystemExit(2)
-
