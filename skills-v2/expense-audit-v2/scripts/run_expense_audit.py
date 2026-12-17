@@ -2593,7 +2593,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     feedback_high = sum(1 for f in builder.findings if f["risk_priority"] in ("critical", "high"))
     feedback_medium = sum(1 for f in builder.findings if f["risk_priority"] == "medium")
     feedback_low = sum(1 for f in builder.findings if f["risk_priority"] == "low")
-    feedback_stats_line = "本次运行已自动统计：Findings %d（高风险 %d / 中风险 %d / 低风险 %d），各类型、风险分布、耗时等统计见上。" % (
+    feedback_stats_line = "本次运行已自动统计：复核线索 %d 条（高风险 %d / 中风险 %d / 低风险 %d），各类型、风险分布、耗时等统计见上。" % (
         len(builder.findings), feedback_high, feedback_medium, feedback_low
     )
     # v0.2.17：只有"提供了航班信息但还没做外部核验"时，才在给人看的报告里展示"去哪查、怎么填"
@@ -2615,12 +2615,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     summary = [
         "# 费用审计确定性摘要", "", "- 分析有效记录：%d；排除坏行：%d。" % (len(clean), len(bad)),
-        "- Findings：%d；Evidence：%d。" % (len(builder.findings), len(builder.evidence)),
+        "- 复核线索：%d 条；源数据引用：%d 条。" % (len(builder.findings), len(builder.evidence)),
         "- 风险优先级：`%s`" % json.dumps(dict(priorities), ensure_ascii=False, sort_keys=True),
         "- 发现类型：`%s`" % json.dumps(dict(counts), ensure_ascii=False, sort_keys=True), "",
         "> 这些结果是复核线索，不是舞弊、虚假报销或拒付结论。请先查看数据质量，再回到 evidence 对应源行核验。", "",
         "## 业务实质性声明（请务必阅读）", "",
-        "本报告提供的是**数据匹配层面的合理保证（reasonable assurance）**，不是业务实质的绝对保证。", "",
+        "本报告基于所提供的数据进行字段勾稽和规则比对，列出供人工复核的线索及对应源数据。不验证交易是否真实发生，也不构成审计结论。", "",
         "- **已验证**：发票号、金额、日期、限额、审批流等数据之间的一致性。",
         "- **无法验证**：费用背后业务是否真实发生。例：一笔合规的客情费——发票真实、未超限、日期合规、就餐时间正常——但当事人当时是否真的在宴请客户，本工具无从判断。", "",
         "因此请注意两点：", "",
@@ -2632,7 +2632,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "2. 再按员工、商户和期间合并金额近似、拆单报销和异常高额模式。",
         "3. 周末信号单独保持低优先级，主动寻找值班、出差和客户现场等合理解释。", "",
         "## 输出文件", "",
-        "**审计结论（给人看）**：%s（全景图，给经理/管理层快速看）" % dash_name + "、summary.md（完整结论）、findings.csv、findings.jsonl", "",
+        "**复核材料（给人看）**：%s（全景图，给经理/管理层快速看）" % dash_name + "、summary.md（复核摘要）、findings.csv、findings.jsonl", "",
         "**技术审计轨迹（复核追溯用，非审计结论）**：data_quality.md、run_manifest.json、clean_expenses.csv、bad_rows.csv、evidence.jsonl", "",
         *travel_hint_block,
         "## 这个工具好用吗？（可选反馈，工具不会自动外发）", "",
@@ -2715,13 +2715,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     for _f in builder.findings:
         _pri[_f.get("risk_priority")] = _pri.get(_f.get("risk_priority"), 0) + 1
     _top_html = "".join(
-        '<li><b>%s</b> <span style="color:#94a3b8">%s</span></li>' % (_esc(x.get("title", "")), x.get("finding_type", ""))
+        '<li><b>%s</b> <span style="color:#94a3b8">%s</span></li>' % (_esc(x.get("title", "")), _esc(FINDING_TYPE_ZH.get(x.get("finding_type", ""), x.get("finding_type", ""))))
         for x in builder.findings[:3])
     _time_html = ""
     if _time_capable:
         _tl = [f for f in builder.findings if f.get("finding_type") in ("checkout-before-transport", "segment-overlap")]
         _time_html = ('<div class="blk"><h3>时间级检查（已启用）</h3><p>%s</p></div>' % (
-            ("命中 <b>%d</b> 条：%s" % (len(_tl), "、".join(sorted({f["finding_type"] for f in _tl}))))
+            ("命中 <b>%d</b> 条：%s" % (len(_tl), "、".join(sorted({FINDING_TYPE_ZH.get(f["finding_type"], f["finding_type"]) for f in _tl}))))
             if _tl else "数据里含具体时间，已做时段比对；本次未发现时间矛盾。"))
     _sfx = input_path.stem
     _files = [
@@ -2968,7 +2968,7 @@ def build_dashboard_html(manifest, findings, clean_count, bad_count, output_dir,
     # ---------- 明细入口（放在第一屏）----------
     links = [
         ("findings.csv", "全部线索明细（按风险排序，Excel 可开）"),
-        ("summary.md", "完整审计结论与建议复核顺序"),
+        ("summary.md", "复核摘要与建议复核顺序"),
         ("data_quality.md", "数据体检报告"),
         ("bad_rows.csv", "被隔离的问题行"),
     ]
@@ -3232,4 +3232,3 @@ if __name__ == "__main__":
     except Exception as exc:
         print("ERROR: %s" % exc, file=sys.stderr)
         raise SystemExit(2)
-
