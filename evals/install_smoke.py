@@ -25,6 +25,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import tempfile
 import urllib.request
 import zipfile
@@ -59,6 +60,34 @@ def http_get(url: str, dest: Path) -> None:
         shutil.copyfileobj(r, f)
 
 
+def http_get_retry(url: str, dest: Path, attempts: int = 4, wait: float = 6.0) -> None:
+    """下载带重试。
+
+    2026-12-17：本机 DNS 解析到 198.18.x.x 代理段，release 资产下载偶发
+    「EOF occurred in violation of protocol」「Remote end closed connection」
+    （实测同一天内 5 次连抓全成功、随后一次全失败）。一次抖动就报「冒烟 14/18」
+    会把网络噪声当成产物损坏，因此这里重试若干次再判定失败。
+    """
+    last: Exception | None = None
+    part = dest.with_name(dest.name + ".part")
+    for i in range(1, attempts + 1):
+        try:
+            if part.exists():
+                part.unlink()
+            http_get(url, part)
+            if part.stat().st_size == 0:
+                raise IOError("下载内容为空")
+            part.replace(dest)
+            return
+        except Exception as e:  # noqa: BLE001
+            last = e
+            if i < attempts:
+                time.sleep(wait * i)
+    if part.exists():
+        part.unlink()
+    raise last if last else RuntimeError("download failed")
+
+
 def version_in_skill_md(text: str) -> str:
     for line in text.splitlines():
         if line.startswith("version:"):
@@ -71,18 +100,23 @@ def check_release(skill: str, expected_version: str, tmp: Path, results: list) -
     url = "https://github.com/%s/releases/latest/download/%s.zip" % (REPO, skill)
     dest = tmp / ("%s.zip" % skill)
     try:
-        http_get(url, dest)
+        http_get_retry(url, dest)
     except Exception as e:  # noqa: BLE001
         results.append((skill, "下载 release", False, str(e)))
         return
 
-    with zipfile.ZipFile(dest) as z:
-        try:
-            md = z.read("SKILL.md").decode("utf-8")
-        except KeyError:
-            results.append((skill, "release 含 SKILL.md", False, "zip 内没有 SKILL.md"))
-            return
-        has_feedback_ref = any(n.endswith("references/feedback.md") for n in z.namelist())
+    try:
+        with zipfile.ZipFile(dest) as z:
+            try:
+                md = z.read("SKILL.md").decode("utf-8")
+            except KeyError:
+                results.append((skill, "release 含 SKILL.md", False, "zip 内没有 SKILL.md"))
+                return
+            has_feedback_ref = any(n.endswith("references/feedback.md") for n in z.namelist())
+    except zipfile.BadZipFile as e:
+        # 代理偶尔返回 200 但内容不是 zip；记成失败项而不是让整个测试崩掉。
+        results.append((skill, "release 可解压", False, "下载内容不是有效 zip：%s" % e))
+        return
     rel_v = version_in_skill_md(md)
     results.append((skill, "release 版本 == main(VERSIONS.json)",
                     rel_v == expected_version, "release=%s / main=%s" % (rel_v, expected_version)))

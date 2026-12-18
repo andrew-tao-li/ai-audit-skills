@@ -56,7 +56,62 @@ print(text.strip())
 
 # === 1. 优先：企业微信 Webhook ===
 SENT=0
-if [ -n "$WECOM_URL" ]; then
+
+# 1a. 发送前判定（2026-12-17）
+#   归属校验：标题必须落在允许清单里，防止把星球/其它内容混进「技能状态」。
+#   当日去重：同一指纹当天只发一次，避免重复刷屏。
+#   事实冲突：声称"失败/未发/未通过"的告警，若状态文件显示当天已成功 → 抑制。
+#   判定结果一律写 notifications.log，可复核「为什么没发」。
+GATE_LOG="$ROOT/evolution/log/notifications.log"
+GATE_STATE="$ROOT/evolution/log/.notify_fingerprint.json"
+GATE=$(/usr/bin/python3 - "$TITLE" "$SIMPLE_BODY" "$GATE_STATE" "$ROOT/evolution/state.json" <<'PY' 2>/dev/null || echo '{"allow":true,"reason":""}'
+import hashlib, json, os, re, sys
+from datetime import date, datetime
+title, body, state_path, evo_state = sys.argv[1:5]
+allowed = ("技能状态", "Audit Skill Box", "[Audit Box]")
+reasons = []
+if not any(title.startswith(p) for p in allowed):
+    reasons.append("标题归属不在允许清单（%s）：%s" % ("/".join(allowed), title[:40]))
+fp = hashlib.sha1(re.sub(r"\s+", " ", title + "|" + body).strip().encode("utf-8")).hexdigest()
+today = date.today().isoformat()
+try:
+    store = json.load(open(state_path, encoding="utf-8"))
+except Exception:
+    store = {}
+if store.get(fp, {}).get("date") == today:
+    reasons.append("与今天已发过的同一条消息重复（指纹 %s）" % fp[:8])
+claims = ("失败", "未发", "未通过", "未执行", "异常")
+if any(c in body for c in claims):
+    try:
+        st = json.load(open(evo_state, encoding="utf-8"))
+        ok = (st.get("health") or {}).get("status") == "ok" and not (st.get("open_failures") or [])
+        if ok and "失败: 0" in body:
+            reasons.append("消息含失败字样但状态文件显示当天无失败（事实冲突）")
+    except Exception:
+        pass
+allow = not reasons
+if allow:
+    store[fp] = {"date": today, "title": title[:60]}
+    try:
+        os.makedirs(os.path.dirname(state_path), exist_ok=True)
+        tmp = state_path + ".tmp"
+        json.dump(store, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        os.replace(tmp, state_path)
+    except Exception:
+        pass
+print(json.dumps({"allow": allow, "reason": "；".join(reasons), "fingerprint": fp}, ensure_ascii=False))
+PY
+)
+GATE_ALLOW=$(printf '%s' "$GATE" | /usr/bin/python3 -c 'import json,sys; print("yes" if json.load(sys.stdin).get("allow") else "no")' 2>/dev/null || echo yes)
+GATE_REASON=$(printf '%s' "$GATE" | /usr/bin/python3 -c 'import json,sys; print(json.load(sys.stdin).get("reason",""))' 2>/dev/null || echo)
+if [ "$GATE_ALLOW" != "yes" ]; then
+    mkdir -p "$(dirname "$GATE_LOG")"
+    echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] [suppressed] $TITLE 未发送：$GATE_REASON" >> "$GATE_LOG"
+    echo "[notify] suppressed: $GATE_REASON" >&2
+    SENT=2
+fi
+
+if [ -n "$WECOM_URL" ] && [ "$SENT" != "2" ]; then
     # 企业微信 markdown.content 上限为 4096 UTF-8 字节；超限会整条拒收（errcode 40058）。
     # 先按最终消息内容计字节，超限时跳过 Webhook，转邮件兜底，避免假报发送成功。
     MSG_BYTES=$(python3 -c '

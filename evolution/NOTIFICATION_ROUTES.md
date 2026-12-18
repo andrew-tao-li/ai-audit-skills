@@ -14,3 +14,11 @@
 8 周下载与运营动作对照表仅保存到 evolution/log/skillhub-attribution-latest.md，不再每日通过 webhook 推送。统计采样保存在 skillhub-notify-stdout.log，兼容旧主日报历史。
 
 测试应拦截发送或使用 dry-run，不刷真实群。接口接受不等于手机实际可见，不能以 errcode=0 单独宣称已送达。
+
+安装冒烟（evals/install_smoke.py）的 release 下载带 4 次重试：2026-12-17 实测本机 DNS 解析到 198.18.x.x 代理段，资产下载偶发 EOF/连接中断，或返回 200 但内容不是 zip。下载先落 .part 再改名，解压失败记为失败项而非崩溃——避免网络噪声被当成产物损坏。
+
+发送前判定（2026-12-17，`evolution/notify.sh` 内置，同样记录在 `evolution/log/notifications.log`）：
+1. **归属校验**：标题必须以「技能状态 / Audit Skill Box / [Audit Box]」开头，否则抑制——防止星球或其他内容混进本群。
+2. **当日去重**：同一「标题 + 正文」指纹当天只发一次。
+3. **事实冲突**：正文含「失败/未发/未通过」但状态文件显示当天无失败且写明「失败: 0」→ 抑制。
+4. **体量**：Markdown 上限 4096 字节 → 超限跳过企微、转邮件兜底，并明确写「skipped」而不是伪装发送成功。
