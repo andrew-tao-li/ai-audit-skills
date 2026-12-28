@@ -1,39 +1,37 @@
 # OpenCode 全自动验收报告
 
-- 时间：20261227T010008Z
+- 时间：20261228T010016Z
 - 平台：OpenCode（无头 `opencode run`）
 - 模型：deepseek/deepseek-v4-pro
 - 结果：**4/4 通过**
 
-## ✅ expense-trigger-and-run（expense-audit-v2，耗时 56.5s）
+## ✅ expense-trigger-and-run（expense-audit-v2，耗时 57.0s）
 
-> 提问：用 expense-audit skill 跑一下它包内自带的 examples/input 样例数据（CSV + policy），然后把输出写到 /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-4p8mrvyx/out，并告诉我发现了几条 finding。
+> 提问：用 expense-audit skill 跑一下它包内自带的 examples/input 样例数据（CSV + policy），然后把输出写到 /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-ir3y2hma/out，并告诉我发现了几条 finding。
 
-- ✅ 加载预期 skill；skill 调用=['expense-audit']
+- ✅ 加载预期 skill；无 skill 事件，但执行了该 skill 的目标脚本（实证）：python3 scripts/run_expense_audit.py --check-env
 - ✅ 执行了目标脚本；含 'run_expense_audit.py'
 - ✅ 产出预期文件；全部存在
 - ✅ 回答含预期要点；命中: ['finding', '发现']
-- skill 调用：`['expense-audit']`
 
-## ✅ procurement-trigger-and-run（procurement-fraud-v2，耗时 55.7s）
+## ✅ procurement-trigger-and-run（procurement-fraud-v2，耗时 62.6s）
 
-> 提问：用 procurement-fraud skill 跑一下它包内的 examples/input 样例（它是一个输入目录，内含 config.json 和几张表），输出写到 /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-procurement-trigger-and-run-honicamc/out，并告诉我发现了几条红旗。
+> 提问：用 procurement-fraud skill 跑一下它包内的 examples/input 样例（它是一个输入目录，内含 config.json 和几张表），输出写到 /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-procurement-trigger-and-run-5oep_k10/out，并告诉我发现了几条红旗。
 
-- ✅ 加载预期 skill；无 skill 事件，但执行了该 skill 的目标脚本（实证）：ls -la skills-v2/procurement-fraud-v2/ && echo "--- examples ---" && find skills-v2/procur
+- ✅ 加载预期 skill；无 skill 事件，但执行了该 skill 的目标脚本（实证）：ls -la skills-v2/procurement-fraud-v2/ && echo "=== input ===" && ls -la skills-v2/procure
 - ✅ 执行了目标脚本；含 'run_procurement_audit.py'
 - ✅ 产出预期文件；全部存在
 - ✅ 回答含预期要点；命中: ['红旗', 'finding', '发现']
-- skill 调用：`['audit-sql-builder']`
 
-## ✅ cn-entity-three-state（cn-entity-relation-check，耗时 31.2s）
+## ✅ cn-entity-three-state（cn-entity-relation-check，耗时 65.5s）
 
 > 提问：用 cn-entity-relation-check skill 判断两个主体「上海甲科技有限公司」和「上海乙科技有限公司」有没有公开工商关联。它包内 examples/input/company_company_related.json 是证据。请给出三态结论（关联/不关联/待核查）并说明依据。
 
 - ✅ 加载预期 skill；skill 调用=['cn-entity-relation-check']
-- ✅ 回答含预期要点；命中: ['关联', '不关联', '待核查']
+- ✅ 回答含预期要点；命中: ['关联', '待核查']
 - skill 调用：`['cn-entity-relation-check']`
 
-## ✅ no-trigger-control（负向对照，耗时 1.4s）
+## ✅ no-trigger-control（负向对照，耗时 1.5s）
 
 > 提问：请只回答数字：1+1 等于几？
 
