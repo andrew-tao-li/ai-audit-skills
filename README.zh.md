@@ -81,16 +81,20 @@ SKILL="C:/Users/yourname/.workbuddy/skills/expense-audit-v2"
     --output ./output
 ```
 
-输出 8 个文件：
+完整执行生成 10 个文件，文件名带输入数据源前缀（例如输入 `expenses.csv` 时以 `expenses-` 开头）；入口页建议先看：
 
 ```
 output/
-├── summary.md              # 给人看的结论（必读）
-├── findings.csv / .jsonl    # finding 明细 + 证据
-├── run_manifest.json        # 含本次运行的全部参数 + 哈希
-├── data_quality.md         # 数据体检报告
-├── clean_expenses.csv / bad_rows.csv
-└── evidence.jsonl
+├── expenses-index.html       # 入口页
+├── expenses-summary.md       # 给人看的结论
+├── expenses-findings.csv     # finding 明细
+├── expenses-findings.jsonl
+├── expenses-evidence.jsonl
+├── expenses-data_quality.md  # 数据体检报告
+├── expenses-clean_expenses.csv
+├── expenses-bad_rows.csv
+├── expenses-run_manifest.json
+└── dashboard-expenses.html
 ```
 
 ⚠ 输出目录必须为**全新空目录**（防止覆盖历史审计）。
