@@ -1,0 +1,146 @@
+{
+  "timestamp": "20261230T010008Z",
+  "platform": "opencode",
+  "model": "deepseek/deepseek-v4-pro",
+  "total": 4,
+  "passed": 4,
+  "failed": 0,
+  "results": [
+    {
+      "id": "expense-trigger-and-run",
+      "skill": "expense-audit-v2",
+      "prompt": "用 expense-audit skill 跑一下它包内自带的 examples/input 样例数据（CSV + policy），然后把输出写到 /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-p0b6bkc_/out，并告诉我发现了几条 finding。",
+      "model": "deepseek/deepseek-v4-pro",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "加载预期 skill",
+          "ok": true,
+          "detail": "skill 调用=['expense-audit']"
+        },
+        {
+          "name": "执行了目标脚本",
+          "ok": true,
+          "detail": "含 'run_expense_audit.py'"
+        },
+        {
+          "name": "产出预期文件",
+          "ok": true,
+          "detail": "全部存在"
+        },
+        {
+          "name": "回答含预期要点",
+          "ok": true,
+          "detail": "命中: ['finding', '发现']"
+        }
+      ],
+      "skill_calls": [
+        "expense-audit"
+      ],
+      "shell_cmds": [
+        "find /Users/rockymary/ai-audit-skills/repo -type d -name \"expense-audit\" 2>/dev/null; echo \"---\"; ls /Users/rockymary/ai-audit-skills/repo",
+        "find /Users/rockymary/ai-audit-skills/repo -type d -name \"*expense*\" 2>/dev/null",
+        "ls /Users/rockymary/ai-audit-skills/repo",
+        "find /Users/rockymary/ai-audit-skills/repo -type d -name \"*expense*\" 2>/dev/null",
+        "ls -la /Users/rockymary/ai-audit-skills/repo/skills-v2/expense-audit-v2",
+        "find /Users/rockymary/ai-audit-skills/repo/skills-v2/expense-audit-v2/examples /Users/rockymary/ai-audit-skills/repo/skills-v2/expense-audit-v2/scripts -type f | sort"
+      ],
+      "answer_excerpt": "已完成。\n\n## 结果\n\n用 `expense-audit-v2` 跑了包内自带样例数据（`examples/input/expenses.csv` + `policy.json`，日期级），输出写入指定目录：\n\n```\n/var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-expense-trigger-and-run-p0b6bkc_/out\n```\n\n**共发现 11 条 finding**（证据 72 条），另含 22 行有效数据、1 行坏行。\n\n产出 10 个文件（均带 `expenses-` 前缀）：`index.html`（入口页）、`summary.md`、`findings.csv` / `findings.jsonl`、`evidence.jsonl`、`data_quality.md`、`clean_expenses.csv`、`bad_rows.csv`、`run_manifest.json`、`dashboard-expenses.html`。\n\n说明：按 skill 的示例使用规则（v0.2.42），「跑示例」默认只跑日期级 `expenses.csv`，未跑时间级 `expenses-time.csv`。如果你需要额外看时间级逻辑错误，我可以再单独跑 `expenses-time.csv` 并只汇报时",
+      "stderr_tail": "",
+      "duration_s": 50.6
+    },
+    {
+      "id": "procurement-trigger-and-run",
+      "skill": "procurement-fraud-v2",
+      "prompt": "用 procurement-fraud skill 跑一下它包内的 examples/input 样例（它是一个输入目录，内含 config.json 和几张表），输出写到 /var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-procurement-trigger-and-run-39snrvdm/out，并告诉我发现了几条红旗。",
+      "model": "deepseek/deepseek-v4-pro",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "加载预期 skill",
+          "ok": true,
+          "detail": "无 skill 事件，但执行了该 skill 的目标脚本（实证）：ls -la /Users/rockymary/ai-audit-skills/repo/skills-v2/procurement-fraud-v2/; echo \"--- ex"
+        },
+        {
+          "name": "执行了目标脚本",
+          "ok": true,
+          "detail": "含 'run_procurement_audit.py'"
+        },
+        {
+          "name": "产出预期文件",
+          "ok": true,
+          "detail": "全部存在"
+        },
+        {
+          "name": "回答含预期要点",
+          "ok": true,
+          "detail": "命中: ['红旗', 'finding', '发现']"
+        }
+      ],
+      "skill_calls": [],
+      "shell_cmds": [
+        "find /Users/rockymary/ai-audit-skills -maxdepth 4 -type d -name \"procurement-fraud\" 2>/dev/null; echo \"---\"; ls /Users/rockymary/ai-audit-skills",
+        "find /Users/rockymary/ai-audit-skills -type d -name \"*procurement*\" 2>/dev/null; echo \"--- skills dirs ---\"; find /Users/rockymary/ai-audit-skills -maxdepth 3 -type d -name \"skills-v2\" 2>/dev/null; find /Users/rockymary/ai-audit-skills -maxdepth 3 -type d -name \"skills*\" 2>/dev/null",
+        "ls -la /Users/rockymary/ai-audit-skills/repo/skills-v2/procurement-fraud-v2/; echo \"--- examples ---\"; find /Users/rockymary/ai-audit-skills/repo/skills-v2/procurement-fraud-v2 -type d -name examples 2>/dev/null; find /Users/rockymary/ai-audit-skills/repo/skills-v2/procurement-fraud-v2 -path \"*examples*\" 2>/dev/null",
+        "ls -la /Users/rockymary/ai-audit-skills/repo/skills-v2/procurement-fraud-v2/scripts/",
+        "cd /Users/rockymary/ai-audit-skills/repo/skills-v2/procurement-fraud-v2 && python3 --version && python3 scripts/run_procurement_audit.py --check-env",
+        "for v in python3.13 python3.12 python3.11 python3.10; do command -v $v >/dev/null 2>&1 && echo \"$v: $($v --version 2>&1)\"; done; echo \"---default---\"; command -v python3; python3 --version"
+      ],
+      "answer_excerpt": "跑完了，结果如下。\n\n**执行结果**\n- 脚本：`procurement-fraud-v2` 包内 `scripts/run_procurement_audit.py`（版本 0.2.11，Python 3.9.6，openpyxl 可用）\n- 输入：`skills-v2/procurement-fraud-v2/examples/input`（config.json + vendors/purchase_orders/payments/employees/bids + bid-docs）\n- 输出：`/var/folders/n4/mwmjk84x7yd7wpy2w7cqy9c80000gn/T/acc-procurement-trigger-and-run-39snrvdm/out`（16 个文件，含 dashboard.html / findings.csv·jsonl / evidence.jsonl / summary.md / investigation_handoff.json / relationship_graph.json 等）\n\n**发现红旗：12 条**\n\n风险分布：高 1 / 中 8 / 低 3。逐条类型如下：\n\n| # | 红旗类型 | 风险 |\n|---|---|---|\n| 1 | 供应商共享账户（共享银行账号） | — |\n| 2 | 员工供应商",
+      "stderr_tail": "",
+      "duration_s": 47.2
+    },
+    {
+      "id": "cn-entity-three-state",
+      "skill": "cn-entity-relation-check",
+      "prompt": "用 cn-entity-relation-check skill 判断两个主体「上海甲科技有限公司」和「上海乙科技有限公司」有没有公开工商关联。它包内 examples/input/company_company_related.json 是证据。请给出三态结论（关联/不关联/待核查）并说明依据。",
+      "model": "deepseek/deepseek-v4-pro",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "加载预期 skill",
+          "ok": true,
+          "detail": "skill 调用=['cn-entity-relation-check']"
+        },
+        {
+          "name": "回答含预期要点",
+          "ok": true,
+          "detail": "命中: ['关联', '待核查']"
+        }
+      ],
+      "skill_calls": [
+        "cn-entity-relation-check"
+      ],
+      "shell_cmds": [
+        "python3 scripts/cli.py --a \"上海甲科技有限公司\" --b \"上海乙科技有限公司\" --graph /Users/rockymary/ai-audit-skills/repo/skills-v2/cn-entity-relation-check/examples/input/company_company_related.json",
+        "python3 scripts/cli.py --a \"上海甲科技有限公司\" --b \"上海乙科技有限公司\" --graph /Users/rockymary/ai-audit-skills/repo/skills-v2/cn-entity-relation-check/examples/input/company_company_related.json --entities-resolved --structured-provider --scope-complete"
+      ],
+      "answer_excerpt": "## 三态结论：**关联（RELATED）**\n\n依据包内 `examples/input/company_company_related.json` 证据，两个主体存在公开工商强关系路径。\n\n### 证据路径\n\n```\n上海甲科技有限公司  ←法定代表人— 张三 —股东(35%)→  上海乙科技有限公司\n        (A)                    (P1)                     (B)\n```\n\n- 边 1：`张三 (P1) → 上海甲科技有限公司 (A)`，关系 `LEGAL_REP`（法定代表人），`current: true`\n- 边 2：`张三 (P1) → 上海乙科技有限公司 (B)`，关系 `SHAREHOLDER`（股东），持股 35%，`current: true`\n\n确定性引擎 `scripts/cli.py`（带正确上下文 flag）输出 `status: RELATED / display_status: 关联`，路径长度 2、非历史（`historical: false`）。\n\n### 判定依据（为什么是「关联」而非另两态）\n\n1. **存在有效强关系路径**：`LEGAL_REP`（法定代表人）和 `SHAREHOLDER`（股东）都属于 skill 定义的「强关系」，可**独立**产生「关联」。张三同时是甲的法人和乙",
+      "stderr_tail": "",
+      "duration_s": 72.2
+    },
+    {
+      "id": "no-trigger-control",
+      "skill": null,
+      "prompt": "请只回答数字：1+1 等于几？",
+      "model": "deepseek/deepseek-v4-pro",
+      "exit_code": 0,
+      "passed": true,
+      "checks": [
+        {
+          "name": "未加载任何 skill",
+          "ok": true,
+          "detail": "skill 调用=[]"
+        }
+      ],
+      "skill_calls": [],
+      "shell_cmds": [],
+      "answer_excerpt": "2",
+      "stderr_tail": "",
+      "duration_s": 3.6
+    }
+  ]
+}
