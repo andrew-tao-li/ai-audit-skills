@@ -2,10 +2,9 @@
   "schema_version": "1.0",
   "current_version": "v0.3.53",
   "last_action": {
-    "type": "test",
-    "timestamp": "2026-12-30T01:00:03Z",
-    "run_by": "manual",
-    "summary": "precision=100% recall=100%"
+    "type": "llm-analysis",
+    "timestamp": "2026-12-31T01:00:02Z",
+    "summary": "LLM analyzed 2 failures → evolution/proposals/2026-12-31T01:00:02Z-llm-analysis.md"
   },
   "baseline_scores": {
     "expense": {
@@ -34,9 +33,9 @@
     "expense": {
       "tests": 26,
       "errors": 0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0
+      "precision": 0.9615,
+      "recall": 0.9538,
+      "f1": 0.9573
     },
     "procurement": {
       "tests": 14,
@@ -53,10 +52,23 @@
       "f1": 1.0
     }
   },
-  "open_failures": [],
-  "iteration_count": 119,
+  "open_failures": [
+    {
+      "skill": "expense",
+      "fixture": "07_future_date",
+      "type": "false_negative",
+      "detail": "future-date"
+    },
+    {
+      "skill": "expense",
+      "fixture": "complex_03_hr_falsified",
+      "type": "false_negative",
+      "detail": "future-date"
+    }
+  ],
+  "iteration_count": 120,
   "created_at": "2026-09-20T23:57:00Z",
-  "last_modified": "2026-12-30T01:00:03Z",
+  "last_modified": "2026-12-31T01:00:02Z",
   "next_action": "run_baseline",
   "proposals": [
     {
@@ -124,13 +136,19 @@
       "path": "evolution/proposals/2026-10-26T01:00:04Z-llm-analysis.md",
       "open_failure_count": 37,
       "trigger": "auto-evolve.sh"
+    },
+    {
+      "timestamp": "2026-12-31T01:00:02Z",
+      "path": "evolution/proposals/2026-12-31T01:00:02Z-llm-analysis.md",
+      "open_failure_count": 2,
+      "trigger": "auto-evolve.sh"
     }
   ],
   "health": {
     "status": "ok",
     "message": "MiniMax API 可达",
     "provider": "minimax",
-    "checked_at": "2026-12-30T01:00:03Z"
+    "checked_at": "2026-12-31T01:00:02Z"
   },
   "guardrail_history": [
     {
@@ -490,6 +508,5 @@
         }
       }
     }
-  ],
-  "baseline_warning": "Baseline 100% 通过，但所有 fixture 都是'单 finding'设计。建议增加复合场景 fixture 来测试真正的业务复杂度。"
+  ]
 }
